@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    container_name: fde-customer-api-day5
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    volumes:
+      - fde-customer-data:/data
+    restart: unless-stopped
+
+volumes:
+  fde-customer-data:
+    external: true
+
