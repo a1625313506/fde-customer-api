@@ -29,20 +29,20 @@ jobs:
       - name: Run tests
         run: python -m pytest
 
-      # 5. 登录 Docker Hub
-      - name: Login to Docker Hub
+      # 5. 登录阿里云 ACR
+      - name: Login to Alibaba Cloud ACR
         uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+            registry: crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com
+            username: ${{ secrets.ACR_USERNAME }}
+            password: ${{ secrets.ACR_PASSWORD }}
 
       # 6. 构建并推送 Docker 镜像
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: .
-          push: true
-          tags: |
-            1625313506/fde-customer-api:latest
-            1625313506/fde-customer-api:sha-${{ github.sha }}
-
+            context: .
+            push: true
+            tags: |
+              crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:latest
+              crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
