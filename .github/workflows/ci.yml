@@ -46,3 +46,20 @@ jobs:
             tags: |
               crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:latest
               crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
+      # 7. SSH连接云服务器并自动部署
+      - name: Deploy to cloud server
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            sudo docker pull crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
+            sudo docker rm -f customer-api
+            sudo docker run -d \
+              --name customer-api \
+              --restart unless-stopped \
+              -p 8000:8000 \
+              -e DB_PATH=/data/customers.db \
+              -v customer-api-data:/data \
+              crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
