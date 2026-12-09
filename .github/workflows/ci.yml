@@ -33,33 +33,26 @@ jobs:
       - name: Login to Alibaba Cloud ACR
         uses: docker/login-action@v4
         with:
-            registry: crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com
-            username: ${{ secrets.ACR_USERNAME }}
-            password: ${{ secrets.ACR_PASSWORD }}
+          registry: crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
 
       # 6. 构建并推送 Docker 镜像
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
-            context: .
-            push: true
-            tags: |
-              crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:latest
-              crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
-      # 7. SSH连接云服务器并自动部署
+          context: .
+          push: true
+          tags: |
+            crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:latest
+            crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
+
+      # 7. 使用最小权限账户部署
       - name: Deploy to cloud server
         uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          username: deploy
+          key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
           script: |
-            sudo docker pull crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
-            sudo docker rm -f customer-api
-            sudo docker run -d \
-              --name customer-api \
-              --restart unless-stopped \
-              -p 8000:8000 \
-              -e DB_PATH=/data/customers.db \
-              -v customer-api-data:/data \
-              crpi-wkb015sszo247n9w.cn-beijing.personal.cr.aliyuncs.com/fde0057/customer-api:sha-${{ github.sha }}
+            sudo /usr/local/bin/deploy-customer-api.sh
